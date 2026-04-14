@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datateenz</title>
+    <style>
+        :root {
+            --brand-primary: #06b6d4; 
+            --brand-secondary: #8b5cf6; 
+            --brand-accent: #f43f5e; 
+            --bg-base: #0f172a; 
+            --bg-surface: #1e293b; 
+            --text-main: #f8fafc; 
+            --text-dim: #94a3b8; 
+            --success: #10b981;
+            
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-mono: 'Consolas', 'Monaco', 'Lucida Console', monospace;
+            
+            /* Spacing & Borders */
+            --radius-xl: 1.5rem;
+            --radius-lg: 1rem;
+            --radius-md: 0.5rem;
+            --transition-speed: 0.3s;
+        }
+
+        /* Accessibility: Focused States */
+        *:focus-visible {
+            outline: 3px solid var(--brand-primary);
+            outline-offset: 4px;
+        }
+
+        /* Base Styles */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .app-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            flex: 1;
+        }
+
+        section {
+            display: none; /* Controlled by JS */
+            animation: slideUp 0.5s ease-out;
+            width: 100%;
+        }
+
+        section.active {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(6, 182, 212, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+        }
+
+        /* Components */
+        .glass-box {
+            background-color: var(--bg-surface);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        }
+
+        /* Branding */
+        .header-logo {
+            font-weight: 900;
+            font-size: 1.75rem;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+            transform: rotate(-6deg);
+        }
+        .logo-text {
+            background: linear-gradient(to right, #fff, var(--brand-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-stack {
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+        .brand-sub {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+        .brand-sub span { color: var(--brand-primary); font-weight: 700; }
+
+        /* Typography */
+        h1 { font-size: 2.5rem; line-height: 1.1; margin: 0; }
+        h2 { font-size: 1.75rem; color: var(--brand-primary); margin: 0; }
+        p { font-size: 1.1rem; color: var(--text-dim); margin: 0; }
+        .success-text { color: var(--success); font-weight: bold; }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform var(--transition-speed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--bg-surface);
+            color: var(--text-dim);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: var(--transition-speed);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-dim);
+            color: var(--text-main);
+        }
+
+        /* Progress Bar */
+        .progress-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 8px;
+            background: var(--bg-surface);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--brand-primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .xp-badge {
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--brand-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        /* Lesson Specifics */
+        .objective-item {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            background: rgba(255,255,255,0.02);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--brand-secondary);
+        }
+
+        .code-snippet {
+            background: #000;
+            font-family: var(--font-mono);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            color: #d1d5db;
+            position: relative;
+            font-size: 0.95rem;
+        }
+
+        .code-snippet .keyword { color: var(--brand-secondary); }
+        .code-snippet .string { color: var(--success); }
+        .code-snippet .comment { color: #6b7280; font-style: italic; }
+
+        /* Activity Grid */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            .activity-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+
+        .input-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        input {
+            background: var(--bg-base);
+            border: 2px solid var(--bg-surface);
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 1rem;
+            transition: border-color var(--transition-speed);
+        }
+
+        input:focus {
+            border-color: var(--brand-primary);
+            outline: none;
+        }
+
+        .card-preview {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid var(--brand-primary);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .avatar-box {
+            width: 80px;
+            height: 80px;
+            background: var(--brand-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        /* Quiz */
+        .quiz-option {
+            background: var(--bg-base);
+            border: 2px solid var(--bg-surface);
+            padding: 1.25rem;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: var(--transition-speed);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Dashboard Layout Improvements */
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .side-modules-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.25rem;
+            width: 100%;
+        }
+
+        .module-card {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--brand-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .featured-card {
+            padding: 2.5rem !important;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
+            border: 2px solid var(--brand-primary) !important;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .compact-card {
+            padding: 1rem !important;
+            min-height: 140px;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--brand-secondary);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .quiz-option.wrong {
+            border-color: var(--brand-accent);
+            background: rgba(244, 63, 94, 0.1);
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Footer */
+        .footer-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+            padding: 1rem 0;
+        }
+
+        /* Tooltip style */
+        .did-you-know {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--brand-primary);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Floating elements for visual flair */
+        .bg-flare {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, rgba(15, 23, 42, 0) 70%);
+            z-index: -1;
+            filter: blur(60px);
+        }
+        .flare-1 { top: -100px; right: -100px; }
+        .flare-2 { bottom: -100px; left: -100px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-flare flare-1"></div>
+    <div class="bg-flare flare-2"></div>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="header-logo">
+            <div class="logo-icon">D</div>
+            <div class="brand-stack">
+                <div class="logo-text">Datateenz</div>
+                <div class="brand-sub">By <span>HashHackCode</span></div>
+            </div>
+        </header>
+
+        <!-- PROGRESS -->
+        <div class="progress-nav" id="progress-wrapper" style="display: none;">
+            <div class="bar-container">
+                <div id="p-bar" class="bar-fill"></div>
+            </div>
+            <div class="xp-badge"><span id="xp-val">0</span> XP</div>
+        </div>
+
+        <!-- SECTION 0: MODULE DASHBOARD -->
+        <section id="step-0" class="active">
+            <div style="text-align: center; margin-bottom: 0.5rem;">
+                <h2>Learning Path</h2>
+                <p>Start with the basics or explore advanced topics.</p>
+            </div>
+            
+            <div class="dashboard-container">
+                <!-- Main Module: Python -->
+                <div class="glass-box module-card featured-card" onclick="nav(1)">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🐍</div>
+                    <h3 style="margin: 0; color: var(--brand-primary);">Module 1: Python Essentials</h3>
+                    <p style="font-size: 0.95rem; margin-top: 0.5rem; max-width: 400px;">The foundation of modern data science. Master logic and code.</p>
+                </div>
+
+                <!-- Side Modules: Small & Aligned -->
+                <div class="side-modules-list">
+                    <div class="glass-box module-card compact-card" onclick="nav(7)">
+                        <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📊</div>
+                        <h4 style="margin: 0; color: var(--brand-secondary); font-size: 0.9rem;">Data Literacy</h4>
+                        <small style="color: var(--text-dim); font-size: 0.75rem;">How to read, understand, and show data using charts/graphs</small>
+                    </div>
+                    <div class="glass-box module-card compact-card" onclick="nav(8)">
+                        <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🧠</div>
+                        <h4 style="margin: 0; color: var(--brand-accent); font-size: 0.9rem;">AI Concepts</h4>
+                        <small style="color: var(--text-dim); font-size: 0.75rem;">Simple expanation of how AI and machine learning are used in real life</small>
+                    </div>
+                    <div class="glass-box module-card compact-card" onclick="nav(9)">
+                        <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📐</div>
+                        <h4 style="margin: 0; color: var(--success); font-size: 0.9rem;">Maths for Coding</h4>
+                        <small style="color: var(--text-dim); font-size: 0.75rem;">Important maths like percentages, averages, patterns, and algorithms</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 1: PYTHON COVER -->
+        <section id="step-1">
+            <div class="glass-box" style="text-align: center; display: flex; flex-direction: column; gap: 2rem; padding: 4rem 2rem;">
+                <div>
+                    <span style="color: var(--brand-secondary); font-weight: bold; letter-spacing: 2px;">MODULE 1: PYTHON</span>
+                    <h1 style="margin-top: 1rem;">Variables<br><span style="color: var(--brand-primary);">Storing Digital Magic</span></h1>
+                    <p style="margin-top: 1.5rem; font-size: 1.25rem;">Learn how programs remember everything from player scores to secret passwords.</p>
+                </div>
+                
+                <div style="display: flex; justify-content: center;">
+                    <button onclick="nav(0)" class="btn-secondary">Back to Menu</button>
+                    <button onclick="nav(2)" class="btn-primary" style="animation: pulseGlow 2s infinite; padding: 1.25rem 3rem;">
+                        Start Lesson 
+                    </button>
+                </div>
+            </div>
+        </section>
+    
+
+        <!-- SECTION 2: OBJECTIVES -->
+        <section id="step-2">
+            <h2>Your Mission</h2>
+            <p>Before we touch code, let's see what we are going to master today:</p>
+            
+            <div class="objective-item">
+                <span style="font-size: 1.5rem;">📦</span>
+                <div>
+                    <strong>Data Storage</strong>
+                    <p style="font-size: 0.9rem;">Understand what a variable actually looks like inside a computer's memory.</p>
+                </div>
+            </div>
+
+            <div class="objective-item">
+                <span style="font-size: 1.5rem;">🏷️</span>
+                <div>
+                    <strong>Naming Skills</strong>
+                    <p style="font-size: 0.9rem;">Learn the professional "snake_case" way to name your data boxes.</p>
+                </div>
+            </div>
+
+            <div class="objective-item">
+                <span style="font-size: 1.5rem;">🎮</span>
+                <div>
+                    <strong>Practical Coding</strong>
+                    <p style="font-size: 0.9rem;">Build your first interactive character card using real logic.</p>
+                </div>
+            </div>
+
+            <div class="footer-nav">
+                <button onclick="nav(1)" class="btn-secondary">Back</button>
+                <button onclick="nav(3)" class="btn-primary">Got it, proceed! &rarr;</button>
+            </div>
+        </section>
+
+        <!-- SECTION 3: THE CONCEPT -->
+        <section id="step-3">
+            <h2>The "Backpack" Analogy</h2>
+            <div class="glass-box">
+                <p style="color: var(--text-main);">Imagine you have a <strong>Digital Backpack</strong>. In Python, a <u>variable</u> is just a pocket in that backpack. You give the pocket a <b>name</b> (label) and put a <b>value</b> inside.</p>
+                
+                <div class="code-snippet" style="margin-top: 1.5rem;">
+                    <span class="comment"># This is how we write it in Python</span><br>
+                    player_name = <span class="string">"Skywalker"</span><br>
+                    player_score = <span class="keyword">100</span><br>
+                    is_active = <span class="keyword">True</span>
+                </div>
+            </div>
+
+            <div class="did-you-know">
+                <span>💡</span>
+                <div>
+                    <strong>Snake Case Rule:</strong> Python developers use underscores (`_`) instead of spaces. 
+                    <br>✅ `hero_score` 
+                    <br>❌ `hero score`
+                </div>
+            </div>
+
+            <div class="footer-nav">
+                <button onclick="nav(2)" class="btn-secondary">Back</button>
+                <button onclick="nav(4)" class="btn-primary">Interactive Demo &rarr;</button>
+            </div>
+        </section>
+
+        <!-- SECTION 4: ACTIVITY -->
+        <section id="step-4">
+            <h2>Activity: Character Creator</h2>
+            <p>Type below to see how Python maps your values to variables!</p>
+
+            <div class="activity-grid">
+                <div class="glass-box" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="input-wrap">
+                        <label for="v-name" style="font-size: 0.8rem; color: var(--brand-secondary); font-family: var(--font-mono);">variable: active_name</label>
+                        <input type="text" id="v-name" placeholder="E.g. Sparky" maxlength="12" oninput="live()">
+                    </div>
+                    <div class="input-wrap">
+                        <label for="v-power" style="font-size: 0.8rem; color: var(--brand-secondary); font-family: var(--font-mono);">variable: special_move</label>
+                        <input type="text" id="v-power" placeholder="E.g. Laser Beam" maxlength="15" oninput="live()">
+                    </div>
+                    <div class="input-wrap">
+                        <label for="v-hp" style="font-size: 0.8rem; color: var(--brand-secondary); font-family: var(--font-mono);">variable: health_points</label>
+                        <input type="number" id="v-hp" value="50" oninput="live()">
+                    </div>
+                </div>
+
+                <div class="card-preview" id="preview-box">
+                    <div class="avatar-box">👾</div>
+                    <h3 id="p-name" style="margin: 0;">Unnamed</h3>
+                    <div id="p-move" style="color: var(--brand-secondary); font-weight: bold;">[Ready]</div>
+                    <div class="bar-container" style="width: 80%; height: 12px;">
+                        <div id="p-hp-bar" class="bar-fill" style="width: 50%; background: var(--brand-accent);"></div>
+                    </div>
+                    <small>HP: <span id="p-hp-text">50</span>/100</small>
+                </div>
+            </div>
+
+            <div class="footer-nav">
+                <button onclick="nav(3)" class="btn-secondary">Back</button>
+                <button onclick="nav(5)" class="btn-primary">Final Quiz &rarr;</button>
+            </div>
+        </section>
+
+        <!-- SECTION 5: QUIZ -->
+        <section id="step-5">
+            <h2>Knowledge Check</h2>
+            <p>Which of these is a VALID Python variable name for <b>Player Level</b>?</p>
+
+            <div id="quiz-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="quiz-option" onclick="ans(this, false)">
+                    <span>1. Player Level</span>
+                    <span class="status"></span>
+                </div>
+                <div class="quiz-option" onclick="ans(this, true)">
+                    <span>2. player_level</span>
+                    <span class="status"></span>
+                </div>
+                <div class="quiz-option" onclick="ans(this, false)">
+                    <span>3. 1st_player</span>
+                    <span class="status"></span>
+                </div>
+            </div>
+
+            <div id="quiz-feedback" style="display: none;" class="glass-box">
+                <p id="feedback-txt"></p>
+                <button id="final-btn" onclick="nav(6)" class="btn-primary" style="margin-top: 1rem; display: none;">Claim Rewards! 🏆</button>
+            </div>
+
+            <div class="footer-nav">
+                <button onclick="nav(4)" class="btn-secondary">Back</button>
+            </div>
+        </section>
+
+        <!-- SECTION 6: CONGRATS -->
+        <section id="step-6">
+            <div class="glass-box" style="text-align: center; padding: 4rem 2rem;">
+                <h1 style="font-size: 3.5rem;">🏆</h1>
+                <h2>Level Up!</h2>
+                <p style="margin: 1.5rem 0;">Congratulations on completing your first Datateenz lesson. You've earned the <b>Variable Architect</b> badge.</p>
+                
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 2rem;">
+                    <div style="font-weight: bold; margin-bottom: 0.5rem;">Stats Summary:</div>
+                    <div style="display: flex; justify-content: space-around;">
+                        <div>
+                            <div style="color: var(--brand-primary); font-size: 1.5rem; font-weight: 800;">100%</div>
+                            <small>ACCURACY</small>
+                        </div>
+                        <div>
+                            <div style="color: var(--brand-secondary); font-size: 1.5rem; font-weight: 800;">500</div>
+                            <small>XP EARNED</small>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="nav(0)" class="btn-primary">Back to Dashboard</button>
+            </div>
+        </section>
+
+        <!-- MODULE 2: DATA LITERACY COVER -->
+        <section id="step-7">
+            <div class="glass-box" style="text-align: center; display: flex; flex-direction: column; gap: 2rem; padding: 4rem 2rem;">
+                <div>
+                    <span style="color: var(--brand-primary); font-weight: bold; letter-spacing: 2px;">MODULE 2: DATA LITERACY</span>
+                    <h1 style="margin-top: 1rem;">The World of<br><span style="color: var(--brand-secondary);">Insights</span></h1>
+                    <p style="margin-top: 1.5rem; font-size: 1.25rem;">Learn how to read, interpret, and communicate with data like a scientist.</p>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <button onclick="nav(0)" class="btn-secondary">Back to Menu</button>
+                    <button class="btn-primary" style="opacity: 0.7; cursor: not-allowed;">Coming Soon</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: AI CONCEPTS COVER -->
+        <section id="step-8">
+            <div class="glass-box" style="text-align: center; display: flex; flex-direction: column; gap: 2rem; padding: 4rem 2rem;">
+                <div>
+                    <span style="color: var(--brand-secondary); font-weight: bold; letter-spacing: 2px;">MODULE 3: AI CONCEPTS</span>
+                    <h1 style="margin-top: 1rem;">Teaching Machines<br><span style="color: var(--brand-accent);">To Think</span></h1>
+                    <p style="margin-top: 1.5rem; font-size: 1.25rem;">Explore Artificial Intelligence and how neural networks mimic the human brain.</p>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <button onclick="nav(0)" class="btn-secondary">Back to Menu</button>
+                    <button class="btn-primary" style="opacity: 0.7; cursor: not-allowed;">Coming Soon</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 4: MATHS FOR CODING COVER -->
+        <section id="step-9">
+            <div class="glass-box" style="text-align: center; display: flex; flex-direction: column; gap: 2rem; padding: 4rem 2rem;">
+                <div>
+                    <span style="color: var(--brand-accent); font-weight: bold; letter-spacing: 2px;">MODULE 4: MATHS</span>
+                    <h1 style="margin-top: 1rem;">Logic and<br><span style="color: var(--success);">Algorithms</span></h1>
+                    <p style="margin-top: 1.5rem; font-size: 1.25rem;">Unlock the secret language of logic that powers every software on earth.</p>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <button onclick="nav(0)" class="btn-secondary">Back to Menu</button>
+                    <button class="btn-primary" style="opacity: 0.7; cursor: not-allowed;">Coming Soon</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- AUDIO / SOUND EFFECTS (Simulated) -->
+    <script>
+        const state = {
+            current: 0,
+            xp: 0,
+            totalSteps: 9,
+            quizLocked: false
+        };
+
+        function nav(step) {
+            // Hide all
+            for(let i=0; i<=state.totalSteps; i++) {
+                const el = document.getElementById(`step-${i}`);
+                if(el) el.classList.remove('active');
+            }
+            
+            // Show new
+            document.getElementById(`step-${step}`).classList.add('active');
+            state.current = step;
+            
+            // Show/Hide progress
+            const wrapper = document.getElementById('progress-wrapper');
+            const isModuleSequence = step >= 1 && step <= 6;
+            wrapper.style.display = isModuleSequence ? 'flex' : 'none';
+            
+            // Update progress bar
+            if(isModuleSequence) {
+                const bar = document.getElementById('p-bar');
+                // Progress for Module 1 specifically (steps 1-6)
+                const progress = ((step - 1) / 5) * 100;
+                bar.style.width = `${progress}%`;
+            }
+            
+            // Rewards
+            if(step > 0 && state.xp < step * 100) {
+                addXP(100);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            document.getElementById('xp-val').innerText = state.xp;
+        }
+
+        function live() {
+            const name = document.getElementById('v-name').value || 'Unnamed';
+            const power = document.getElementById('v-power').value || '[Ready]';
+            const hp = document.getElementById('v-hp').value || 0;
+
+            document.getElementById('p-name').innerText = name;
+            document.getElementById('p-move').innerText = power;
+            document.getElementById('p-hp-text').innerText = hp;
+            
+            const hpBar = document.getElementById('p-hp-bar');
+            hpBar.style.width = `${Math.min(hp, 100)}%`;
+            
+            // Highlight preview box
+            const box = document.getElementById('preview-box');
+            box.style.borderColor = 'var(--brand-secondary)';
+            setTimeout(() => box.style.borderColor = 'var(--brand-primary)', 200);
+        }
+
+        function ans(el, isCorrect) {
+            if(state.quizLocked) return;
+            
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.opacity = '0.5');
+            el.style.opacity = '1';
+            
+            const fb = document.getElementById('quiz-feedback');
+            const txt = document.getElementById('feedback-txt');
+            const btn = document.getElementById('final-btn');
+            
+            fb.style.display = 'block';
+            
+            if(isCorrect) {
+                el.classList.add('correct');
+                txt.innerHTML = "<span class='success-text'>Brilliant!</span> Python uses `snake_case` (lowercase with underscores). This is the professional standard.";
+                btn.style.display = 'block';
+                addXP(100);
+                state.quizLocked = true;
+            } else {
+                el.classList.add('wrong');
+                txt.innerHTML = "Not quite. Remember: Python variables can't have spaces or start with numbers. Try again!";
+                setTimeout(() => {
+                    el.classList.remove('wrong');
+                    options.forEach(opt => opt.style.opacity = '1');
+                }, 1500);
+            }
+        }
+
+        // Accessibility: Keyboard Support for navigation
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter' && state.current === 0) nav(1);
+        });
+
+    </script>
+</body>
+</html>
